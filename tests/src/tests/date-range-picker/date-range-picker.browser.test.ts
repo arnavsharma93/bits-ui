@@ -1022,12 +1022,22 @@ for (const side of ["start", "end"] as const) {
 			.element(t.endInput)
 			.toHaveTextContent(side === "end" ? "03/dd/2026" : "03/20/2026");
 
-		// a new range can be picked in the calendar
+		// opening the calendar keeps the other side
 		await t.trigger.click();
 		await expectExists(t.getContent());
-		await page.getByTestId("date-3-12").click();
+		await expect
+			.element(t.startInput)
+			.toHaveTextContent(side === "start" ? "03/dd/2026" : "03/10/2026");
+		await expect
+			.element(t.endInput)
+			.toHaveTextContent(side === "end" ? "03/dd/2026" : "03/20/2026");
+
+		// picking a start begins a new range, picking the missing end completes it
+		if (side === "start") await page.getByTestId("date-3-12").click();
 		await page.getByTestId("date-3-15").click();
-		await expect.element(t.start.value).toHaveTextContent("2026-03-12");
+		await expect
+			.element(t.start.value)
+			.toHaveTextContent(side === "start" ? "2026-03-12" : "2026-03-10");
 		await expect.element(t.end.value).toHaveTextContent("2026-03-15");
 	});
 

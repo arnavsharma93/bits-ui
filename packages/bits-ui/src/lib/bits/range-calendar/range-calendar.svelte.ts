@@ -321,7 +321,8 @@ export class RangeCalendarRootState {
 					this.opts.startValue.current = value.start;
 					this.opts.endValue.current = undefined;
 				} else if (value?.start === undefined && value?.end === undefined) {
-					if (this.opts.field?.segmentClearedValue) return;
+					// the field resets its own segments, and keeps the filled ones after a clear
+					if (this.opts.field) return;
 					this.opts.startValue.current = undefined;
 					this.opts.endValue.current = undefined;
 				}
